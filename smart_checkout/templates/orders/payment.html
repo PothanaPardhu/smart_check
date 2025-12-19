@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+
+{% block body %}
+<div class="container mt-5" style="max-width: 500px;">
+
+    <h3 class="text-center mb-4">💳 Payment</h3>
+
+    <p><strong>Order ID:</strong> {{ order.id }}</p>
+    <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="Cash" required>
+            <label class="form-check-label">Cash</label>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="UPI">
+            <label class="form-check-label">UPI</label>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" value="Card">
+            <label class="form-check-label">Card</label>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 mt-3">
+            Confirm Payment
+        </button>
+    </form>
+
+</div>
+{% endblock %}

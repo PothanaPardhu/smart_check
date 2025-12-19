@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Your Cart{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">🛒 Your Cart</h2>
+
+    {% if cart %}
+        <table class="table table-bordered text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product</th>
+                    <th>Price (₹)</th>
+                    <th>Quantity</th>
+                    <th>Total (₹)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key, item in cart.items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.qty }}</td>
+                    <td>{{ item.total }}</td>
+                    <td>
+                        <a href="{% url 'remove_from_cart' key %}"
+                           class="btn btn-danger btn-sm">
+                            Remove
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h4 class="text-end">
+            Grand Total: ₹ <strong>{{ grand_total }}</strong>
+        </h4>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="/scan/" class="btn btn-secondary">
+                ⬅ Continue Scanning
+            </a>
+
+            <div>
+                <a href="{% url 'clear_cart' %}" class="btn btn-warning me-2">
+                    Clear Cart
+                </a>
+                <a href="/orders/checkout/" class="btn btn-success">
+                    Proceed to Checkout
+                </a>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="text-center">
+            <p class="text-muted">Your cart is empty 🛒</p>
+            <a href="/scan/" class="btn btn-primary">
+                Scan Products
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

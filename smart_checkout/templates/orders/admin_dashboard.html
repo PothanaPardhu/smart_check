@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container mt-4">
+
+    <h2 class="text-center mb-4">📊 Admin Dashboard</h2>
+
+    <!-- Summary Cards -->
+    <div class="row text-center mb-4">
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">
+                <h5>Total Orders</h5>
+                <h3>{{ total_orders }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3 shadow-sm">
+                <h5>Total Sales</h5>
+                <h3>₹ {{ total_sales }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card p-3 shadow-sm">
+                <h5 class="text-center">📈 Sales Over Time</h5>
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5 class="text-center">🥧 Payment Methods</h5>
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <table class="table table-bordered table-striped text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                <th>Amount (₹)</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Exit Verified</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.total_amount }}</td>
+                <td>{{ order.payment_method|default:"-" }}</td>
+                <td>
+                    {% if order.is_paid %}
+                        <span class="text-success">Paid</span>
+                    {% else %}
+                        <span class="text-danger">Unpaid</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.is_verified %}
+                        <span class="text-success">Yes</span>
+                    {% else %}
+                        <span class="text-warning">No</span>
+                    {% endif %}
+                </td>
+                <td>{{ order.created_at }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="6">No orders yet</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<!-- Charts Script -->
+<script>
+    // 📈 Sales Over Time Chart
+    const salesLabels = {{ sales_labels|safe }};
+    const salesValues = {{ sales_values|safe }};
+
+    new Chart(document.getElementById("salesChart"), {
+        type: "line",
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: "Sales (₹)",
+                data: salesValues,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        }
+    });
+
+    // 🥧 Payment Method Pie Chart
+    const paymentLabels = {{ payment_labels|safe }};
+    const paymentValues = {{ payment_values|safe }};
+
+    new Chart(document.getElementById("paymentChart"), {
+        type: "pie",
+        data: {
+            labels: paymentLabels,
+            datasets: [{
+                data: paymentValues
+            }]
+        }
+    });
+</script>
+
+{% endblock %}

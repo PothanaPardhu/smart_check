@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Checkout | Scan Product</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .scanner-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 360px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        #reader {
+            margin: 15px auto;
+            width: 300px;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .success { color: green; }
+        .error { color: red; }
+
+        #view-cart-btn {
+            display: none;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="scanner-box">
+    <h2>📷 Scan Product</h2>
+    <p>Point camera at product QR</p>
+
+    <div id="reader"></div>
+
+    <div id="status" class="status"></div>
+
+    <!-- ✅ ID added -->
+    <a href="/cart/" id="view-cart-btn" class="btn btn-primary">
+        🛒 View Cart
+    </a>
+</div>
+
+<script>
+let lastScanned = null;
+
+function onScanSuccess(decodedText) {
+
+    if (decodedText === lastScanned) return;
+    lastScanned = decodedText;
+
+    const status = document.getElementById("status");
+
+    let qrData;
+    try {
+        qrData = JSON.parse(decodedText);
+    } catch {
+        status.innerHTML = "❌ Invalid QR code";
+        status.className = "status error";
+        return;
+    }
+
+    const qrToken = qrData.token;
+
+    fetch("/cart/add-to-cart/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "qr_token=" + qrToken
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.cart) {
+            const item = data.cart[qrToken];
+
+            status.innerHTML = `
+                ✅ Added: <b>${item.name}</b><br>
+                Qty: ${item.qty}<br>
+                Item Total: ₹${item.total}<br>
+                🧾 Cart Total: ₹${data.grand_total}
+            `;
+            status.className = "status success";
+
+            // ✅ ALWAYS SHOW BUTTON
+            document.getElementById("view-cart-btn").style.display = "block";
+        } else {
+            status.innerHTML = "❌ Unable to add product" + data.error ? ": " + data.error : "";
+            status.className = "status error";
+        }
+    })
+    .catch(() => {
+        status.innerHTML = "❌ Server error";
+        status.className = "status error";
+    });
+}
+
+new Html5QrcodeScanner(
+    "reader",
+    { fps: 10, qrbox: 250 }
+).render(onScanSuccess);
+</script>
+
+</body>
+</html>
